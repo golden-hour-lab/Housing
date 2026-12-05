@@ -6,13 +6,7 @@ from sklearn.model_selection import cross_val_score
 # 1. Read the house data spreadsheet (CSV)
 data = pd.read_csv("train.csv")
 
-# 2. Drop columns we are skipping to keep the explanation simple
-cols_to_drop = [
-    col for col in ["hotwaterheating", "furnishingstatus"] if col in data.columns
-]
-data = data.drop(columns=cols_to_drop)
-
-# 3. Turn "yes"/"no" words into 1 (yes) and 0 (no) so math can use them
+# 2. Turn "yes"/"no" words into 1 (yes) and 0 (no) so math can use them
 yes_no_cols = [
     "mainroad",
     "guestroom",
@@ -23,17 +17,17 @@ yes_no_cols = [
 for col in yes_no_cols:
   data[col] = data[col].map({"yes": 1, "no": 0})
 
-# 4. Choose inputs (X) and the answer we want to guess (y = price)
+# 3. Choose inputs (X) and the answer we want to guess (y = price)
 feature_cols = [col for col in data.columns if col != "price"]
 X = data[feature_cols]
 y = data["price"]
 
-# 5. Create a Linear Regression model and test it 10 times (10-fold cross-validation)
+# 4. Create a Linear Regression model and test it 10 times (10-fold cross-validation)
 model = LinearRegression()
 scores = -cross_val_score(model, X, y, cv=10, scoring="neg_mean_absolute_error")
 print("Average error across 10 tests:", round(scores.mean()))
 
-# 6. Train the final model on all rows and save it to a file
+# 5. Train the final model on all rows and save it to a file
 model.fit(X, y)
 joblib.dump((model, feature_cols), "model.joblib")
 
